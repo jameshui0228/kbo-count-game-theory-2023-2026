@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0-2 카운트에서 하나 빼고 가자는 순간 기대실점이 올라간다 — KU-SDA 매거진</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --ink: #16181D;
+    --body: #2C313A;
+    --muted: #5A6270;
+    --light: #858E9B;
+    --rule: #E4E8EE;
+    --bg: #FFFFFF;
+    --tint: #F6F8FB;
+    --blue: #0E5A8A;
+    --navy: #1E2D44;
+    --blue-soft: #DCEAF4;
+    --crimson: #B83B33;
+    --crimson-soft: #FDF2F1;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--body);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.78; font-size: 16.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    background: #FFFFFF;
+    padding: 16px 24px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .masthead-inner {
+    max-width: 820px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand {
+    font-weight: 800; font-size: 14px; letter-spacing: 0.08em;
+    color: var(--blue); text-transform: uppercase;
+  }
+  .brand span { color: var(--ink); font-weight: 600; margin-left: 8px; letter-spacing: 0; text-transform: none; }
+  .issue-tag {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    background: var(--tint); border: 1px solid var(--rule);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  article { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+  .kicker {
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--blue); text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(27px, 4.3vw, 38px);
+    line-height: 1.24; font-weight: 800; color: var(--ink);
+    letter-spacing: -0.025em; margin: 0 0 14px;
+  }
+  .deck { font-size: 17.5px; line-height: 1.55; color: var(--muted); margin: 0 0 24px; }
+  .byline {
+    display: flex; flex-wrap: wrap; gap: 10px 20px;
+    font-size: 13px; color: var(--muted);
+    padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    margin-bottom: 28px;
+  }
+  .byline strong { color: var(--ink); }
+  .hero { margin: 0 0 32px; }
+  .hero img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--rule); }
+  .hero figcaption { font-size: 12.5px; color: var(--light); margin-top: 10px; line-height: 1.5; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 36px; }
+  .kpi-card {
+    background: var(--tint); border: 1px solid var(--rule);
+    border-top: 3px solid var(--blue); border-radius: 6px; padding: 14px;
+  }
+  .kpi-card.alert { border-top-color: var(--crimson); }
+  .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .kpi-val { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.2; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  h2 {
+    font-size: 23px; font-weight: 800; color: var(--ink);
+    letter-spacing: -0.02em; line-height: 1.35;
+    margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--rule);
+  }
+  h3 { font-size: 18px; font-weight: 700; color: var(--navy); margin: 28px 0 10px; }
+  p { margin: 0 0 18px; }
+  ul, ol { margin: 0 0 20px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  strong { color: var(--ink); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em; background: var(--tint); padding: 2px 6px; border-radius: 4px; color: var(--navy);
+  }
+  .callout {
+    background: var(--tint); border-left: 4px solid var(--blue);
+    padding: 18px 20px; border-radius: 0 6px 6px 0; margin: 24px 0;
+  }
+  .callout.warn { background: var(--crimson-soft); border-left-color: var(--crimson); }
+  .callout-title { font-size: 13.5px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+  .callout.warn .callout-title { color: var(--crimson); }
+  .callout p:last-child { margin-bottom: 0; }
+  figure.chart {
+    margin: 30px 0 34px; padding: 14px;
+    border: 1px solid var(--rule); border-radius: 8px; background: #FFFFFF;
+  }
+  figure.chart img { width: 100%; height: auto; display: block; }
+  figure.chart figcaption {
+    font-size: 12.5px; color: var(--muted); margin-top: 10px;
+    padding-top: 10px; border-top: 1px solid var(--rule); line-height: 1.55;
+  }
+  .table-wrap { overflow-x: auto; margin: 22px 0 26px; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13.8px;
+    border-top: 2px solid var(--navy); border-bottom: 1.5px solid var(--navy);
+  }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--rule); }
+  th { background: var(--tint); font-weight: 700; color: var(--navy); font-size: 12.8px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.highlight td { background: #EEF5FA; font-weight: 700; }
+  tr.alert-row td { background: #FDF4F3; font-weight: 700; }
+  .methodology {
+    margin-top: 44px; padding: 22px 24px;
+    background: var(--tint); border: 1px solid var(--rule); border-radius: 8px;
+    font-size: 13.8px; color: var(--muted);
+  }
+  .methodology h3 { margin-top: 0; font-size: 15px; color: var(--ink); }
+  footer {
+    margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule);
+    font-size: 12.5px; color: var(--light);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    article { padding: 28px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">KU-SDA <span>Magazine · Baseball Analytics</span></div>
+    <div class="issue-tag">KBO 2023–2026 · 882,837 Pitches</div>
+  </div>
+</header>
+
+<article>
+  <div class="kicker">Markov Chain · Spatial Expected Value · Count Game Theory</div>
+  <h1>0-2 카운트에서 하나 빼고 가자는 순간 기대실점이 올라간다</h1>
+  <p class="deck">88만 구 흡수 마르코프 체인(RE12)과 2D 기대가치 곡면, 투수 고정효과 회귀로 푼 KBO 카운트 게임이론</p>
+
+  <div class="byline">
+    <div><strong>작성</strong> 허창민 (KU-SDA)</div>
+    <div><strong>데이터 범위</strong> 2023–2026 KBO 882,837구 · 223,645타석 · 0-2 55,832구</div>
+    <div><strong>방법론</strong> Absorbing Markov (I−Q)⁻¹R · 2D Kernel Surface · Within-Pitcher FE</div>
+  </div>
+
+  <figure class="hero">
+    <img src="hero_대표사진_16x9.jpg" alt="인천 문학야구장 야간 경기 전광판과 그라운드">
+    <figcaption>전광판의 볼·스트라이크 카운트 1개가 바뀔 때마다 타석의 기대 가치는 수십 포인트씩 출렁인다. 사진: Wikimedia Commons (Kp_d, CC BY-SA 4.0).</figcaption>
+  </figure>
+
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-label">0-2 최적점 (0–5cm 섀도우)</div>
+      <div class="kpi-val">.186 wOBA</div>
+      <div class="kpi-sub">스윙률 71.0% · 삼진 42.1%<br>고정효과 통제 –36p (p=0.000001)</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-label">0-2 과잉 낭비구 (30cm+)</div>
+      <div class="kpi-val">23.4% · .224</div>
+      <div class="kpi-sub">스윙률 9.1% · 볼넷 4.32%<br>패스트볼 낭비 시 +31p 손해</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">타자 0-0·2-0 한복판 공략</div>
+      <div class="kpi-val">+69p 이득</div>
+      <div class="kpi-sub">0-0 한복판 53.8% 노스윙<br>3-0 볼 스윙 시 –305p 손해</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-label">무비용 반사실적 절감</div>
+      <div class="kpi-val">9.8실점 / 시즌</div>
+      <div class="kpi-sub">팀당 326구 30cm+ 볼 전환 시<br>약 1.0승 · 낭비 습관 YoY r=0.48</div>
+    </div>
+  </div>
+
+  <p>야구 중계에서 투수가 노볼 투스트라이크(0-2)를 선점하면 어김없이 나오는 말이 있다. 여유가 있으니 하나 빼고 가자는 주문이다. 실제로 2023–2026년 KBO 정규시즌 <strong>882,837구의 3D 투구 트래킹 데이터</strong>와 <strong>223,645개 타석</strong>을 직접 뜯어보니, KBO 투수들은 <code>0-2</code> 카운트(<code>55,832구</code>)의 절반을 훌쩍 넘는 <strong><code>54.4%</code>를 스트라이크존 밖 10cm 초과 구역</strong>에 던졌고, 그중 <strong><code>23.4%</code>(<code>13,051구</code>)는 존에서 30cm 넘게 벗어난 완전한 볼</strong>이었다.</p>
+
+  <p>문제는 그 공에 타자가 거의 속지 않는다는 점이다. 흡수 마르코프 체인, 2D 커널 평활 기대가치 곡면, 투수·구종 고정효과 회귀를 결합해 12개 카운트 전략을 검정한 결과, 야구장의 오랜 관행 속에는 <strong>투수와 타자 양쪽 모두에 상당한 기대가치 누수</strong>가 숨어 있었다.</p>
+
+  <h2>1. 12개 카운트 흡수 마르코프 체인: 1구 판정이 바꾸는 기대 wOBA의 지도</h2>
+
+  <p>타석은 <code>0-0</code>에서 출발해 12개의 볼·스트라이크 상태를 거쳐 아웃·안타·볼넷·삼진으로 종료되는 확률 과정이다. 882,837구에서 <code>12×12</code> 전이행렬 <code>Q</code>와 종료 보상 벡터 <code>R</code>을 추정해 기본행렬 <code>N = (I - Q)^(-1)</code>을 계산한 결과, 마르코프 예측 <code>wOBA</code>는 실측 최종 <code>wOBA</code>와 <strong>최대 오차 <code>.0021</code></strong> 이내로 일치했다. 기대 잔여 투구 수는 <code>0-0</code>에서 <strong>3.92구</strong>, <code>0-2</code>에서 <strong>2.51구</strong>, <code>3-2</code>에서 <strong>1.40구</strong>다.</p>
+
+  <figure class="chart">
+    <img src="charts/fig1_markov_count_value_matrix.png" alt="FIG 01 KBO 12개 카운트 마르코프 기대가치 행렬">
+    <figcaption><strong>FIG 01.</strong> 2023–2026 KBO 12개 카운트별 기대 최종 wOBA 히트맵(좌)과 볼·스트라이크 1구 판정에 따른 기대 wOBA 격차 분해(우). 초구(0-0) 1구만으로 94p, 풀카운트(3-2)에서는 690p가 갈린다.</figcaption>
+  </figure>
+
+  <h2>2. 0-2 카운트의 역설: 최적점은 0–5cm 섀도우존(.186), 30cm+ 낭비구는 +39p 손해</h2>
+
+  <p><code>0-2</code> 카운트 55,832구를 존 중심에서 존 바깥 30cm 초과까지 8개 반경 구간으로 나눠보면 교과서적인 <strong>U자형 최적화 곡선</strong>이 나타난다.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>0-2 투구 위치 구간</th>
+          <th class="num">투구수 (비중)</th>
+          <th class="num">스윙률</th>
+          <th class="num">최종 wOBA</th>
+          <th class="num">삼진율</th>
+          <th class="num">볼넷율</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>한복판 (Heart)</td>
+          <td class="num">5,694 (10.2%)</td>
+          <td class="num">93.5%</td>
+          <td class="num">.2563</td>
+          <td class="num">30.0%</td>
+          <td class="num">1.05%</td>
+        </tr>
+        <tr>
+          <td>존 경계 안 (In-Edge)</td>
+          <td class="num">9,656 (17.3%)</td>
+          <td class="num">83.9%</td>
+          <td class="num">.2011</td>
+          <td class="num">39.8%</td>
+          <td class="num">0.90%</td>
+        </tr>
+        <tr class="highlight">
+          <td>존 밖 0–5cm (타이트 섀도우 · 최적점)</td>
+          <td class="num">5,126 (9.2%)</td>
+          <td class="num">71.0%</td>
+          <td class="num" style="color:var(--blue);">.1858</td>
+          <td class="num">42.1%</td>
+          <td class="num">1.66%</td>
+        </tr>
+        <tr>
+          <td>존 밖 5–10cm (외곽 섀도우)</td>
+          <td class="num">5,010 (9.0%)</td>
+          <td class="num">61.2%</td>
+          <td class="num">.2044</td>
+          <td class="num">40.3%</td>
+          <td class="num">2.65%</td>
+        </tr>
+        <tr>
+          <td>존 밖 10–30cm (중거리 유인구)</td>
+          <td class="num">17,002 (30.4%)</td>
+          <td class="num">34.7%</td>
+          <td class="num">.2039</td>
+          <td class="num">42.7%</td>
+          <td class="num">3.76%</td>
+        </tr>
+        <tr class="alert-row">
+          <td>존 밖 30cm+ (과잉 낭비구)</td>
+          <td class="num">13,051 (23.4%)</td>
+          <td class="num" style="color:var(--crimson);">9.1%</td>
+          <td class="num" style="color:var(--crimson);">.2244</td>
+          <td class="num">41.6%</td>
+          <td class="num" style="color:var(--crimson);">4.32%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="chart">
+    <img src="charts/fig2_02_count_2d_optimal_surface.png" alt="FIG 02 0-2 카운트 2D 기대 wOBA 곡면과 U자형 최적화 곡선">
+    <figcaption><strong>FIG 02.</strong> 2D 커널 평활 기대 wOBA 곡면 위 실제 KBO 0-2 투구 밀도 등고선(좌)과 이탈 거리별 기대 wOBA·투구 비중(우). 섀도우존 내에서는 몸쪽(.165)이 가장 낮았다.</figcaption>
+  </figure>
+
+  <p>제구가 좋은 에이스 투수만 섀도우존에 던지는 선택 편향인지 검증하기 위해 <strong>투수 개인 고정효과, 구종 그룹, 연도 고정효과를 모두 통제한 회귀</strong>를 돌렸다. 동일한 투수가 동일한 구종을 던질 때도 <strong>0–5cm 타이트 섀도우는 30cm+ 과잉 낭비구보다 <code>-0.0356 wOBA</code>(<code>t = -5.00, p = 0.000001</code>)</strong>, 존 경계 안쪽 역시 <strong><code>-0.0219 wOBA</code>(<code>p = 0.00018</code>)</strong> 유리했다. 특히 ABS 도입 이후 섀도우(0–10cm)와 낭비구(&gt;10cm)의 격차는 2023년 <code>-8p</code>에서 <strong>2024–2026년 <code>-21p</code>(<code>.190 vs .211</code>)</strong>로 더 벌어졌다.</p>
+
+  <h2>3. 구종별 비대칭성과 타자 측 게임이론: 모든 유인구가 나쁜 것은 아니다</h2>
+
+  <p>구종별로 나눠 보면 훨씬 정교한 결론이 나온다. 0-2 낭비구 손해는 <strong>패스트볼(섀도우 <code>.194</code> 대 낭비구 <code>.225</code>, <code>+31p, p = 0.00001</code>)</strong>에 집중된다. 반면 <strong>브레이킹볼(슬라이더·커브)은 <code>.199 대 .202</code>(<code>p = 0.68</code>)</strong>로 낭비 패널티가 거의 없다. 낙차 큰 변화구는 존 아래로 빠져도 헛스윙을 이끌어내지만, 크게 빠지는 직구와 30cm 넘게 날리는 무의미한 볼은 공짜 볼만 헌납한다.</p>
+
+  <p>타자 측 게임이론에서도 명확한 비대칭이 드러난다. KBO 타자는 한복판으로 들어온 <code>0-0</code> 초구(<code>46,792구</code>)의 <strong>53.8%를 지켜보는데</strong>, 한복판 초구 공략은 노스윙 대비 <strong><code>+69.4p wOBA</code>(<code>.347 vs .277</code>)</strong>의 보너스를 준다(<code>2-0</code> 한복판도 똑같이 <code>+69.4p</code>). 반면 <code>3-0</code>에서는 한복판 스윙 보상이 <code>+81p</code>(<code>.567 vs .486</code>)인 데 비해 존 경계선만 쳐도 <code>-36p</code>, 존 밖 볼에 속으면 <strong><code>-305p</code>(<code>.355 vs .659</code>)</strong> 대참사가 난다. <code>3-0</code> 자동 노스윙 관행은 미신이 아니라 극단적 손익 비대칭이 만든 합리적 내쉬 균형이다.</p>
+
+  <figure class="chart">
+    <img src="charts/fig3_pitch_type_fe_and_batter_gametheory.png" alt="FIG 03 구종별 0-2 통제 검증과 타자 측 카운트 게임이론">
+    <figcaption><strong>FIG 03.</strong> 구종별 0-2 낭비구 손해는 패스트볼(+31p)에 집중된다(좌). 타자는 0-0·2-0 한복판 공략(+69p)에서 큰 이득을 보지만, 3-0에서는 볼 스윙 시 -305p 손해 위험에 놓인다(우).</figcaption>
+  </figure>
+
+  <h2>4. 습관과 노이즈, 구단별 0-2 성적표, 그리고 시즌 1승의 무비용 가치</h2>
+
+  <p>현장이 이 손해를 눈치채지 못하는 이유는 명확하다. 연속 시즌 검증(192개 쌍)에서 <strong>투수의 0-2 낭비구 비율은 <code>YoY r = 0.480</code>(<code>p &lt; 0.0001</code>)로 반복되는 습관</strong>인 반면, <strong>단일 시즌 0-2 피wOBA는 <code>YoY r = 0.003</code></strong>으로 완전한 노이즈이기 때문이다. ABS 시대(2024–2026) 10구단 중에서는 <strong>KT(<code>50.8%</code> · 볼넷 <code>2.10%</code>) · 키움(<code>51.5%</code>) · 한화(<code>52.7%</code> · 피wOBA <code>.201</code>)</strong>가 가장 공격적이었고, <strong>삼성(<code>58.5%</code> · 피wOBA <code>.218</code>)</strong>이 가장 많은 낭비구를 던졌다. 개인별로는 <strong>에르난데스(<code>43.0% · .153</code>) · 전영준(<code>42.3% · .162</code>)</strong>과 <strong>레예스(<code>71.2% · .221</code>) · 이승민(<code>69.4% · .249</code>)</strong>의 대비가 선명했다.</p>
+
+  <figure class="chart">
+    <img src="charts/fig4_kbo_teams_and_pitchers_02_efficiency.png" alt="FIG 04 ABS 시대 10구단과 투수 123명 0-2 실행 효율">
+    <figcaption><strong>FIG 04.</strong> 2024–2026 ABS 시대 10구단 0-2 낭비구 비율과 피wOBA(좌), 120구 이상 투수 123명의 낭비구 습관 분포(우).</figcaption>
+  </figure>
+
+  <div class="callout">
+    <div class="callout-title">반사실적 실점 절감: 무비용으로 아끼는 시즌 9.8실점 (약 1.0승)</div>
+    <p>KBO 1개 구단은 144경기 동안 평균 <strong>1,396구의 0-2 투구</strong>를 던지고, 그중 <strong>326구(23.4%)</strong>가 30cm 넘게 빠지는 무의미한 볼이다. 투수 고정효과 계수(<code>-0.0356 wOBA</code>) 기준으로 이 326구만 0–5cm 섀도우존으로 전환해도 <strong>팀당 시즌 9.8실점(약 1.0승)</strong>을 선수 영입 비용 0원으로 아낄 수 있다. 직관은 예외를 기억하지만, 마르코프 체인은 평균을 기억한다.</p>
+  </div>
+
+  <section class="methodology">
+    <h3>분석 방법론 및 데이터 투명성 (Methodology &amp; Reproducibility)</h3>
+    <p>이 글은 2023–2026 KBO 정규시즌 882,837구 3D 트래킹(유효 223,645타석, 0-2 55,832구)으로 작성했다. 좌우 타자 대칭 변환(<code>+x</code> 바깥쪽, <code>-x</code> 몸쪽)과 ABS 존 높이 <code>[0, 1]</code> 정규화 후, 12상태 흡수 마르코프 기본행렬 <code>(I - Q)^(-1) R</code>(최대 오차 <code>.0021</code>), 2D Nadaraya-Watson 커널 평활 곡면, Frisch-Waugh-Lovell 투수·구종·연도 고정효과 회귀를 적용했다. 의도적 유인구와 제구 미스의 분리는 좌표 데이터만으로는 한계가 있어 반사실적 절감(9.8실점)은 이론적 상한으로 해석해야 한다. 전체 코드·JSON·CSV 4종은 공개 저장소 <code>jameshui0228/kbo-count-game-theory-2023-2026</code>에서 확인할 수 있다.</p>
+  </section>
+
+  <footer>
+    <div>작성: 허창민 (KU-SDA) · Sports Data Analytics</div>
+    <div>Hero Photo: Wikimedia Commons (Kp_d, CC BY-SA 4.0)</div>
+  </footer>
+</article>
+
+</body>
+</html>
