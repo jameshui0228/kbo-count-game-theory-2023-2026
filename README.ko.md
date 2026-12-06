@@ -43,4 +43,5 @@ python3 scripts/portfolio_demo.py
 
 - **매거진 원고(Markdown)**: [magazine/KU_SDA_매거진_원고_KBO카운트게임이론.md](magazine/KU_SDA_매거진_원고_KBO카운트게임이론.md)
 - **4페이지 인쇄용 PDF 리포트**: [reports/KU_SDA_KBO카운트게임이론_리포트.pdf](reports/KU_SDA_KBO카운트게임이론_리포트.pdf)
-- **검증 JSON & 요약 CSV 4종**: [outputs/data/](outputs/data/)
+- **검증 JSON & 요약 CSV 4종**: [outputs/data/](outputs/data/) (`01_kbo_12count_markov_matrix.csv`, `02_02_count_radial_and_pitchtype.csv`, `03_batter_count_swing_vs_take.csv`, `04_kbo_teams_02_efficiency_abs.csv`)
+- **출처 및 라이선스**: KBO 3D 투구 트래킹(`slothman3878/kbo_playbyplay`, `CC-BY-4.0`) · 대표 사진(Wikimedia Commons, `CC BY-SA 4.0`) · 코드 및 원고 [MIT License](LICENSE)
